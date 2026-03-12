@@ -1,0 +1,19 @@
+packages:
+  "framer-motion": "Animations for page transitions and rich micro-interactions"
+  "@hookform/resolvers": "Zod schema resolution for form validation"
+  "zod": "Schema validation for forms"
+  "date-fns": "Formatting dates for property availability and inquiries"
+  "lucide-react": "Beautiful consistent icons"
+
+images:
+  - path: "artifacts/direct-rent/public/images/hero-modern-home.png"
+    description: "A stunning, brightly lit modern living room with large floor-to-ceiling windows, tasteful contemporary furniture, overlooking a city skyline. High-end real estate photography style."
+    aspect_ratio: "16:9"
+  - path: "artifacts/direct-rent/public/images/trust-badge.png"
+    description: "A minimalist 3D gold and green verification checkmark badge, professional and trustworthy, isolated on transparent background."
+    aspect_ratio: "1:1"
+
+notes:
+  - Expects JWT to be returned from /api/users/login as { token, user }
+  - Will implement a global fetch interceptor to append JWT to all requests since we use generated Orval hooks.
+  - Using existing shadcn components assumed present in src/components/ui/

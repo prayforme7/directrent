@@ -1,15 +1,20 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: DirectRent API - Landlord-to-tenant rental marketplace
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: properties
+    description: Property listing operations
+  - name: users
+    description: User management operations
+  - name: inquiries
+    description: Tenant inquiry operations
 paths:
   /healthz:
     get:
@@ -24,6 +29,271 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /properties:
+    get:
+      operationId: listProperties
+      tags: [properties]
+      summary: List all available properties
+      parameters:
+        - name: city
+          in: query
+          schema:
+            type: string
+        - name: minPrice
+          in: query
+          schema:
+            type: number
+        - name: maxPrice
+          in: query
+          schema:
+            type: number
+        - name: bedrooms
+          in: query
+          schema:
+            type: number
+        - name: propertyType
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: number
+        - name: limit
+          in: query
+          schema:
+            type: number
+      responses:
+        "200":
+          description: List of properties
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyListResponse"
+    post:
+      operationId: createProperty
+      tags: [properties]
+      summary: Create a new property listing (landlords only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePropertyInput"
+      responses:
+        "201":
+          description: Property created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "403":
+          description: Not a verified landlord
+
+  /properties/{id}:
+    get:
+      operationId: getProperty
+      tags: [properties]
+      summary: Get a single property by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Property details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PropertyDetail"
+        "404":
+          description: Property not found
+    put:
+      operationId: updateProperty
+      tags: [properties]
+      summary: Update a property listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdatePropertyInput"
+      responses:
+        "200":
+          description: Property updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+    delete:
+      operationId: deleteProperty
+      tags: [properties]
+      summary: Delete a property listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Property deleted
+
+  /users/register:
+    post:
+      operationId: registerUser
+      tags: [users]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterUserInput"
+      responses:
+        "201":
+          description: User created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/login:
+    post:
+      operationId: loginUser
+      tags: [users]
+      summary: Login a user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginInput"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LoginResponse"
+        "401":
+          description: Invalid credentials
+
+  /users/me:
+    get:
+      operationId: getCurrentUser
+      tags: [users]
+      summary: Get current logged-in user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Not authenticated
+
+  /users/verify-landlord:
+    post:
+      operationId: verifyLandlord
+      tags: [users]
+      summary: Submit landlord verification request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LandlordVerificationInput"
+      responses:
+        "200":
+          description: Verification submitted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/landlords:
+    get:
+      operationId: listLandlords
+      tags: [users]
+      summary: List verified landlords
+      responses:
+        "200":
+          description: List of verified landlords
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LandlordProfile"
+
+  /inquiries:
+    get:
+      operationId: listInquiries
+      tags: [inquiries]
+      summary: List inquiries for the current user
+      responses:
+        "200":
+          description: List of inquiries
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Inquiry"
+    post:
+      operationId: createInquiry
+      tags: [inquiries]
+      summary: Send an inquiry about a property
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateInquiryInput"
+      responses:
+        "201":
+          description: Inquiry sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Inquiry"
+
+  /inquiries/{id}:
+    put:
+      operationId: updateInquiry
+      tags: [inquiries]
+      summary: Update inquiry status (landlord only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateInquiryInput"
+      responses:
+        "200":
+          description: Inquiry updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Inquiry"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +304,321 @@ components:
       required:
         - status
 
+    Property:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zipCode:
+          type: string
+        rentPrice:
+          type: number
+        bedrooms:
+          type: integer
+        bathrooms:
+          type: number
+        squareFeet:
+          type: integer
+        propertyType:
+          type: string
+          enum: [apartment, house, condo, townhouse, studio]
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
+        available:
+          type: boolean
+        availableFrom:
+          type: string
+        landlordId:
+          type: integer
+        landlordName:
+          type: string
+        landlordPhone:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - title
+        - address
+        - city
+        - state
+        - rentPrice
+        - bedrooms
+        - bathrooms
+        - propertyType
+        - available
+        - landlordId
+
+    PropertyDetail:
+      allOf:
+        - $ref: "#/components/schemas/Property"
+        - type: object
+          properties:
+            landlord:
+              $ref: "#/components/schemas/LandlordProfile"
+
+    PropertyListResponse:
+      type: object
+      properties:
+        properties:
+          type: array
+          items:
+            $ref: "#/components/schemas/Property"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - properties
+        - total
+        - page
+        - totalPages
+
+    CreatePropertyInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        address:
+          type: string
+        city:
+          type: string
+        state:
+          type: string
+        zipCode:
+          type: string
+        rentPrice:
+          type: number
+        bedrooms:
+          type: integer
+        bathrooms:
+          type: number
+        squareFeet:
+          type: integer
+        propertyType:
+          type: string
+          enum: [apartment, house, condo, townhouse, studio]
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
+        availableFrom:
+          type: string
+      required:
+        - title
+        - address
+        - city
+        - state
+        - rentPrice
+        - bedrooms
+        - bathrooms
+        - propertyType
+
+    UpdatePropertyInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        rentPrice:
+          type: number
+        available:
+          type: boolean
+        amenities:
+          type: array
+          items:
+            type: string
+        images:
+          type: array
+          items:
+            type: string
+
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [tenant, landlord, admin]
+        isVerified:
+          type: boolean
+        verificationStatus:
+          type: string
+          enum: [pending, approved, rejected, none]
+        bio:
+          type: string
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - email
+        - role
+        - isVerified
+
+    RegisterUserInput:
+      type: object
+      properties:
+        name:
+          type: string
+        email:
+          type: string
+        password:
+          type: string
+        phone:
+          type: string
+        role:
+          type: string
+          enum: [tenant, landlord]
+      required:
+        - name
+        - email
+        - password
+        - role
+
+    LoginInput:
+      type: object
+      properties:
+        email:
+          type: string
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    LoginResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required:
+        - user
+        - token
+
+    LandlordVerificationInput:
+      type: object
+      properties:
+        idType:
+          type: string
+        idNumber:
+          type: string
+        phone:
+          type: string
+        bio:
+          type: string
+      required:
+        - idType
+        - idNumber
+        - phone
+
+    LandlordProfile:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        email:
+          type: string
+        phone:
+          type: string
+        bio:
+          type: string
+        isVerified:
+          type: boolean
+        totalListings:
+          type: integer
+        createdAt:
+          type: string
+      required:
+        - id
+        - name
+        - isVerified
+
+    Inquiry:
+      type: object
+      properties:
+        id:
+          type: integer
+        propertyId:
+          type: integer
+        propertyTitle:
+          type: string
+        tenantId:
+          type: integer
+        tenantName:
+          type: string
+        tenantEmail:
+          type: string
+        tenantPhone:
+          type: string
+        message:
+          type: string
+        status:
+          type: string
+          enum: [pending, responded, closed]
+        createdAt:
+          type: string
+      required:
+        - id
+        - propertyId
+        - tenantId
+        - message
+        - status
+
+    CreateInquiryInput:
+      type: object
+      properties:
+        propertyId:
+          type: integer
+        message:
+          type: string
+        phone:
+          type: string
+      required:
+        - propertyId
+        - message
+
+    UpdateInquiryInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, responded, closed]
+      required:
+        - status
