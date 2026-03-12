@@ -1,0 +1,92 @@
+You are a senior full-stack engineer.
+
+Build the **Admin Section with Agent/Staff and Refer & Earn system** for the DirectRent platform inside Replit.
+
+Requirements:
+
+1. Admins can approve/reject landlords and property listings.  
+2. Admins can suspend or activate users.  
+3. Admins can review and resolve reports.  
+4. Admin actions are logged in AdminActions table.  
+5. Admin authentication must be implemented (only admins access /admin/*).  
+6. Support creating Agent/Staff accounts with separate authentication.  
+7. Agents and landlords can refer new users and earn via a Refer & Earn program.  
+8. Mobile-friendly, clean UI.  
+
+---
+
+TECH STACK
+
+Backend: Node.js + Express.js  
+Frontend: HTML + TailwindCSS + Vanilla JS  
+Database: PostgreSQL  
+File storage: Cloudinary (for documents/images)  
+
+---
+
+DATABASE TABLES (Admin + Agent + Referral Related)
+
+- Users (role: tenant, landlord, admin, agent; status: active/suspended)  
+- AdminActions (log all admin operations)  
+- LandlordVerification (status: pending/approved/rejected)  
+- Properties (status: pending/verified/flagged/removed)  
+- Reports (user-submitted complaints)  
+- Agents (linked to Users table)  
+- Referrals (track referred users)  
+- ReferralEarnings (earnings per referral)
+
+---
+
+STEP-BY-STEP BUILD
+
+Step 1: **Backend APIs**
+- Admin authentication + role-based middleware
+- Agent/staff authentication
+- List pending landlord verifications
+- Approve/reject landlord
+- List properties by status
+- Approve/remove/flag property
+- List users
+- Suspend/activate user
+- List reports
+- Resolve reports
+- Track agent/landlord referrals
+- Calculate referral earnings
+- Log all actions in AdminActions table
+
+Step 2: **Frontend Pages**
+- Admin Dashboard (overview: verifications, flagged properties, reports, referral earnings)  
+- Landlord Verification Page (approve/reject landlords)  
+- Property Listings Page (approve/remove/flag listings)  
+- User Management Page (suspend/activate users, manage agents)  
+- Reports Page (review & resolve reports)  
+- Agent/Referral Dashboard (number of referrals, earnings)  
+- Make UI mobile-friendly
+
+Step 3: **Integration**
+- Connect frontend pages to backend APIs
+- Ensure only admins can access admin pages
+- Ensure only agents see referral dashboards
+- Display dynamic data from the database
+
+Step 4: **Testing**
+- Test admin and agent authentication
+- Test all APIs and frontend interactions
+- Verify referral tracking and earnings calculations
+
+Step 5: **Deployment**
+- Ensure all code runs in Replit
+- Provide instructions to start server and access Admin/Agent sections
+
+---
+
+OUTPUT EXPECTATIONS
+
+1. Backend API routes for admin and agent actions  
+2. Admin dashboard and pages (Landlord Verification, Property Listings, User Management, Reports)  
+3. Agent referral dashboard  
+4. Database integration for all actions and referral tracking  
+5. Mobile-friendly UI  
+6. Deployment instructions for Replit
+
+Build everything **step-by-step internally**, ensuring Admin Section, Agent auth, and Refer & Earn program are fully functional, secure, and integrated with the main platform.

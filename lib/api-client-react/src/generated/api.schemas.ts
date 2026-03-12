@@ -205,6 +205,30 @@ export interface UpdateInquiryInput {
   status: UpdateInquiryInputStatus;
 }
 
+export interface ReferralStats {
+  referralCode: string;
+  referralLink: string;
+  totalReferrals: number;
+  totalEarnings: number;
+  pendingEarnings: number;
+}
+
+export type ReferralItemStatus =
+  (typeof ReferralItemStatus)[keyof typeof ReferralItemStatus];
+
+export const ReferralItemStatus = {
+  pending: "pending",
+  completed: "completed",
+} as const;
+
+export interface ReferralItem {
+  id: number;
+  referredUserName?: string;
+  status: ReferralItemStatus;
+  rewardAmount: number;
+  createdAt?: string;
+}
+
 export type ListPropertiesParams = {
   city?: string;
   minPrice?: number;

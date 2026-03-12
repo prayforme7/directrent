@@ -29,6 +29,8 @@ import type {
   Property,
   PropertyDetail,
   PropertyListResponse,
+  ReferralItem,
+  ReferralStats,
   RegisterUserInput,
   UpdateInquiryInput,
   UpdatePropertyInput,
@@ -1124,6 +1126,156 @@ export const useCreateInquiry = <
 > => {
   return useMutation(getCreateInquiryMutationOptions(options));
 };
+
+/**
+ * @summary Get current user referral info and stats
+ */
+export const getGetMyReferralsUrl = () => {
+  return `/api/referrals/me`;
+};
+
+export const getMyReferrals = async (
+  options?: RequestInit,
+): Promise<ReferralStats> => {
+  return customFetch<ReferralStats>(getGetMyReferralsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMyReferralsQueryKey = () => {
+  return [`/api/referrals/me`] as const;
+};
+
+export const getGetMyReferralsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyReferrals>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyReferrals>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyReferralsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyReferrals>>> = ({
+    signal,
+  }) => getMyReferrals({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyReferrals>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetMyReferralsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyReferrals>>
+>;
+export type GetMyReferralsQueryError = ErrorType<void>;
+
+/**
+ * @summary Get current user referral info and stats
+ */
+
+export function useGetMyReferrals<
+  TData = Awaited<ReturnType<typeof getMyReferrals>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof getMyReferrals>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetMyReferralsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List all referrals made by the current user
+ */
+export const getListMyReferralHistoryUrl = () => {
+  return `/api/referrals/history`;
+};
+
+export const listMyReferralHistory = async (
+  options?: RequestInit,
+): Promise<ReferralItem[]> => {
+  return customFetch<ReferralItem[]>(getListMyReferralHistoryUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListMyReferralHistoryQueryKey = () => {
+  return [`/api/referrals/history`] as const;
+};
+
+export const getListMyReferralHistoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof listMyReferralHistory>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listMyReferralHistory>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListMyReferralHistoryQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listMyReferralHistory>>
+  > = ({ signal }) => listMyReferralHistory({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listMyReferralHistory>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListMyReferralHistoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listMyReferralHistory>>
+>;
+export type ListMyReferralHistoryQueryError = ErrorType<void>;
+
+/**
+ * @summary List all referrals made by the current user
+ */
+
+export function useListMyReferralHistory<
+  TData = Awaited<ReturnType<typeof listMyReferralHistory>>,
+  TError = ErrorType<void>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listMyReferralHistory>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListMyReferralHistoryQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Update inquiry status (landlord only)

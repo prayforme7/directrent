@@ -4,7 +4,7 @@ import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { ShieldAlert, Plus, MessageSquare, Home as HomeIcon, CheckCircle2, XCircle } from "lucide-react";
+import { ShieldAlert, Plus, MessageSquare, Home as HomeIcon, CheckCircle2, XCircle, Gift, ChevronRight } from "lucide-react";
 import { format } from "date-fns";
 
 export function Dashboard() {
@@ -40,6 +40,24 @@ export function Dashboard() {
           </Link>
         )}
       </div>
+
+      {/* Refer & Earn banner */}
+      <Link href="/referrals">
+        <Card className="mb-6 border border-primary/20 bg-primary/5 cursor-pointer hover:bg-primary/10 transition-colors shadow-none rounded-2xl">
+          <CardContent className="p-4 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="bg-primary/10 p-2.5 rounded-xl">
+                <Gift className="w-5 h-5 text-primary" />
+              </div>
+              <div>
+                <p className="font-semibold text-sm text-primary">Refer & Earn ₦2,000</p>
+                <p className="text-xs text-muted-foreground">Invite friends and earn for every signup.</p>
+              </div>
+            </div>
+            <ChevronRight className="w-5 h-5 text-primary shrink-0" />
+          </CardContent>
+        </Card>
+      </Link>
 
       {user.role === "landlord" && !user.isVerified && (
         <Card className="mb-8 border-destructive/30 bg-destructive/5 shadow-none rounded-2xl">

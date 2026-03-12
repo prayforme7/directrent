@@ -17,6 +17,7 @@ export const usersTable = pgTable("users", {
   idType: text("id_type"),
   idNumber: text("id_number"),
   bio: text("bio"),
+  referralCode: text("referral_code").unique(),
   createdAt: timestamp("created_at").notNull().defaultNow(),
 });
 

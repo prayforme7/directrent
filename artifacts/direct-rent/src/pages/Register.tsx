@@ -4,8 +4,9 @@ import { useRegisterUser } from "@workspace/api-client-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Badge } from "@/components/ui/badge";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import { Home, Loader2, Key, User as UserIcon } from "lucide-react";
+import { Home, Loader2, Key, User as UserIcon, Gift } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
 export function Register() {
@@ -13,18 +14,22 @@ export function Register() {
   const { toast } = useToast();
   const registerMutation = useRegisterUser();
 
+  const urlParams = new URLSearchParams(window.location.search);
+  const refFromUrl = urlParams.get("ref") || "";
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
     phone: "",
-    role: "tenant" as "tenant" | "landlord"
+    role: "tenant" as "tenant" | "landlord",
+    referralCode: refFromUrl,
   });
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     registerMutation.mutate({
-      data: formData
+      data: { name: formData.name, email: formData.email, password: formData.password, phone: formData.phone, role: formData.role, referralCode: formData.referralCode || undefined } as any
     }, {
       onSuccess: () => {
         toast({ title: "Account created!", description: "Please sign in to continue." });
@@ -85,6 +90,13 @@ export function Register() {
             <h2 className="text-3xl font-bold font-display mb-2 text-foreground">Create an Account</h2>
             <p className="text-muted-foreground">Get started with DirectRent today</p>
           </div>
+
+          {formData.referralCode && (
+            <div className="flex items-center gap-3 bg-primary/10 border border-primary/20 rounded-xl px-4 py-3 text-sm text-primary font-medium">
+              <Gift className="w-4 h-4 shrink-0" />
+              You were referred! Code <Badge className="font-mono mx-1">{formData.referralCode}</Badge> applied.
+            </div>
+          )}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-3 mb-6 bg-secondary/30 p-4 rounded-2xl border border-border/50">

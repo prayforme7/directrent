@@ -16,6 +16,7 @@ import { Dashboard } from "@/pages/Dashboard";
 import { VerifyLandlord } from "@/pages/VerifyLandlord";
 import { NewListing } from "@/pages/NewListing";
 import { Landlords } from "@/pages/Landlords";
+import { Referrals } from "@/pages/Referrals";
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -39,6 +40,7 @@ function Router() {
           <Route path="/register" component={Register} />
           <Route path="/dashboard" component={Dashboard} />
           <Route path="/landlords" component={Landlords} />
+          <Route path="/referrals" component={Referrals} />
           <Route path="/landlord/verify" component={VerifyLandlord} />
           <Route path="/landlord/new-listing" component={NewListing} />
           <Route component={NotFound} />

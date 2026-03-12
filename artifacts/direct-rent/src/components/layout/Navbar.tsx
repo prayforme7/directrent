@@ -1,7 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
-import { Home, LogOut, User as UserIcon, ShieldCheck } from "lucide-react";
+import { Home, LogOut, User as UserIcon, ShieldCheck, Gift } from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,6 +40,9 @@ export function Navbar() {
             </Link>
             <Link href="/landlords" className="hover:text-primary transition-colors">
               Verified Landlords
+            </Link>
+            <Link href="/referrals" className="hover:text-primary transition-colors flex items-center gap-1.5 text-primary font-semibold">
+              <Gift className="w-4 h-4" /> Refer & Earn
             </Link>
           </nav>
         </div>
@@ -81,6 +84,10 @@ export function Navbar() {
                 <DropdownMenuItem onClick={() => setLocation("/dashboard")} className="cursor-pointer">
                   <UserIcon className="mr-2 h-4 w-4" />
                   <span>Dashboard</span>
+                </DropdownMenuItem>
+                <DropdownMenuItem onClick={() => setLocation("/referrals")} className="cursor-pointer text-primary">
+                  <Gift className="mr-2 h-4 w-4" />
+                  <span>Refer & Earn</span>
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => { logout(); setLocation("/"); }} className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive">

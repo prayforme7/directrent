@@ -1,9 +1,14 @@
 import { Router, type IRouter } from "express";
 import { db } from "@workspace/db";
-import { usersTable } from "@workspace/db/schema";
+import { usersTable, referralsTable } from "@workspace/db/schema";
 import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
+
+function generateReferralCode(): string {
+  return crypto.randomBytes(4).toString("hex").toUpperCase();
+}
 
 const router: IRouter = Router();
 
@@ -11,7 +16,7 @@ const JWT_SECRET = process.env.JWT_SECRET || "directrent-secret-key-change-in-pr
 
 router.post("/register", async (req, res) => {
   try {
-    const { name, email, password, phone, role } = req.body;
+    const { name, email, password, phone, role, referralCode } = req.body;
     if (!name || !email || !password || !role) {
       return res.status(400).json({ error: "Missing required fields" });
     }
@@ -20,6 +25,15 @@ router.post("/register", async (req, res) => {
       return res.status(409).json({ error: "Email already registered" });
     }
     const passwordHash = await bcrypt.hash(password, 10);
+
+    // Generate unique referral code for new user
+    let newReferralCode = generateReferralCode();
+    let codeExists = await db.select().from(usersTable).where(eq(usersTable.referralCode, newReferralCode)).limit(1);
+    while (codeExists.length > 0) {
+      newReferralCode = generateReferralCode();
+      codeExists = await db.select().from(usersTable).where(eq(usersTable.referralCode, newReferralCode)).limit(1);
+    }
+
     const [user] = await db.insert(usersTable).values({
       name,
       email,
@@ -28,7 +42,22 @@ router.post("/register", async (req, res) => {
       role: role === "landlord" ? "landlord" : "tenant",
       isVerified: false,
       verificationStatus: "none",
+      referralCode: newReferralCode,
     }).returning();
+
+    // Track referral if a referral code was provided
+    if (referralCode) {
+      const [referrer] = await db.select().from(usersTable).where(eq(usersTable.referralCode, referralCode)).limit(1);
+      if (referrer && referrer.id !== user.id) {
+        await db.insert(referralsTable).values({
+          referrerId: referrer.id,
+          referredUserId: user.id,
+          status: "completed",
+          rewardAmount: 2000,
+        });
+      }
+    }
+
     const { passwordHash: _, ...safeUser } = user;
     return res.status(201).json({
       id: safeUser.id,

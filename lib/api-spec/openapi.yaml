@@ -15,6 +15,8 @@ tags:
     description: User management operations
   - name: inquiries
     description: Tenant inquiry operations
+  - name: referrals
+    description: Refer and Earn program
 paths:
   /healthz:
     get:
@@ -268,6 +270,38 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Inquiry"
+
+  /referrals/me:
+    get:
+      operationId: getMyReferrals
+      tags: [referrals]
+      summary: Get current user referral info and stats
+      responses:
+        "200":
+          description: Referral stats and code
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralStats"
+        "401":
+          description: Not authenticated
+
+  /referrals/history:
+    get:
+      operationId: listMyReferralHistory
+      tags: [referrals]
+      summary: List all referrals made by the current user
+      responses:
+        "200":
+          description: List of referrals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ReferralItem"
+        "401":
+          description: Not authenticated
 
   /inquiries/{id}:
     put:
@@ -622,3 +656,42 @@ components:
           enum: [pending, responded, closed]
       required:
         - status
+
+    ReferralStats:
+      type: object
+      properties:
+        referralCode:
+          type: string
+        referralLink:
+          type: string
+        totalReferrals:
+          type: integer
+        totalEarnings:
+          type: number
+        pendingEarnings:
+          type: number
+      required:
+        - referralCode
+        - referralLink
+        - totalReferrals
+        - totalEarnings
+        - pendingEarnings
+
+    ReferralItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        referredUserName:
+          type: string
+        status:
+          type: string
+          enum: [pending, completed]
+        rewardAmount:
+          type: number
+        createdAt:
+          type: string
+      required:
+        - id
+        - status
+        - rewardAmount

@@ -314,6 +314,31 @@ export const CreateInquiryBody = zod.object({
 });
 
 /**
+ * @summary Get current user referral info and stats
+ */
+export const GetMyReferralsResponse = zod.object({
+  referralCode: zod.string(),
+  referralLink: zod.string(),
+  totalReferrals: zod.number(),
+  totalEarnings: zod.number(),
+  pendingEarnings: zod.number(),
+});
+
+/**
+ * @summary List all referrals made by the current user
+ */
+export const ListMyReferralHistoryResponseItem = zod.object({
+  id: zod.number(),
+  referredUserName: zod.string().optional(),
+  status: zod.enum(["pending", "completed"]),
+  rewardAmount: zod.number(),
+  createdAt: zod.string().optional(),
+});
+export const ListMyReferralHistoryResponse = zod.array(
+  ListMyReferralHistoryResponseItem,
+);
+
+/**
  * @summary Update inquiry status (landlord only)
  */
 export const UpdateInquiryParams = zod.object({
