@@ -1,0 +1,114 @@
+You are a senior full-stack engineer.
+
+**Update the existing DirectRent platform** inside Replit to include the following new features **without breaking the current system**. Keep all existing user, landlord, tenant, agent, referral, payments, property listing, and admin logic intact.
+
+---
+
+## 1. New Features to Add
+
+### **1.1 Repayment Logic**
+- Add repayment handling for tenants (late rent or refunded amounts)  
+- Repayments go through platform escrow  
+- Platform deducts **5% commission**  
+- **Agent does NOT earn any bonus** from repayments  
+- Remaining amount goes to landlord  
+- Ensure this integrates with existing `Payments` table and dashboards  
+
+### **1.2 Lawyer Role & Registration**
+- Add **Lawyer** as a new user role  
+- Lawyer registration page **visible in the nav bar**  
+- Lawyer dashboard:  
+  - View flagged landlords  
+  - View damage disputes and tenant issues  
+  - Assist landlords (admin can assign cases)  
+- Lawyers do **not see agent bonuses or rent earnings** unless involved in a case  
+
+### **1.3 Blogs System**
+- Add **Blogs** table with: `id, title, content, author_id, status (draft/published), created_at, updated_at`  
+- Add **Blogs pages**:
+  - **Blog list page** (visible to all users)  
+  - **Blog management page** (for admin only: create, edit, remove)  
+- Add **Blogs link in nav bar**  
+
+### **1.4 Navbar Updates**
+- Always visible:  
+  - **Referral / Agent**  
+  - **Lawyer Registration**  
+  - **Blogs**  
+- Existing nav items remain unchanged  
+
+---
+
+## 2. Updated Business Logic
+
+### **Payments**
+- Platform keeps **5% commission** from rent and repayments  
+- Agent referral bonuses remain **10% onboarding + 1% rent from referred landlords**  
+- **No agent bonus** from repayments  
+- Damage deposit escrow and refund logic remains unchanged  
+
+### **Referrals**
+- Referral registration remains **visible in nav bar**  
+- Referral dashboards continue tracking onboarding and rent bonuses  
+
+### **Lawyer Integration**
+- Lawyers can be assigned by admin to disputes or damage claims  
+- Admin dashboard shows all lawyers and cases  
+
+### **Blogs**
+- Users can read published blogs  
+- Admin can manage blogs (CRUD)  
+
+---
+
+## 3. Dashboards / Pages Updates
+- **Tenant Dashboard**: shows repayment workflow, damage deposits, upcoming rentals  
+- **Agent Dashboard**: shows onboarding + rent bonuses, updated for repayments logic  
+- **Landlord Dashboard**: shows listed properties, rental earnings, damage claims, referral bonuses  
+- **Lawyer Dashboard**: view assigned disputes, assist landlords  
+- **Admin Dashboard**: manage landlords, properties, users, reports, referrals, lawyers, blogs  
+- **Blogs Pages**: list blogs for all users, admin can create/edit/delete  
+
+---
+
+## 4. Backend Updates
+- Add repayment APIs for tenants  
+- Add lawyer APIs (registration, dispute assignment, case management)  
+- Add blog APIs (CRUD operations)  
+- Ensure agent bonus calculation **excludes repayments**  
+- Ensure all escrow and platform commission logic remains intact  
+- Update admin APIs to manage lawyers and blogs  
+
+---
+
+## 5. Integration
+- Fully integrate repayment, lawyer, and blogs with existing dashboards  
+- Keep existing referral, agent, landlord, tenant, property, and damage deposit flows intact  
+- All changes must be **mobile-friendly and responsive**  
+
+---
+
+## 6. Testing
+- Verify repayment logic: commission deducted, landlord receives remainder, no agent bonus  
+- Verify lawyer registration and dashboard access  
+- Verify blog creation, editing, deletion, and viewing  
+- Verify agent referral dashboard and earnings remain correct  
+- Ensure existing features continue to work without disruption  
+
+---
+
+## 7. Deployment
+- All updates must run fully in Replit  
+- Dashboards for all roles functional  
+- All new features integrated seamlessly with the current platform  
+
+---
+
+✅ **Output Expectations**
+1. Repayment logic added for tenants  
+2. Lawyer registration, dashboard, and dispute handling  
+3. Blogs system (readable by users, manageable by admin)  
+4. Agent/referral remains visible in nav, correctly calculating bonuses  
+5. All dashboards, payments, and escrow logic fully integrated  
+6. Mobile-first, responsive UI  
+7. Ready for deployment in Replit

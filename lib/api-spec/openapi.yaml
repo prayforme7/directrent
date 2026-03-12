@@ -17,6 +17,12 @@ tags:
     description: Tenant inquiry operations
   - name: referrals
     description: Refer and Earn program
+  - name: payments
+    description: Payments and repayments
+  - name: blogs
+    description: Blog articles
+  - name: lawyer
+    description: Lawyer role and case management
 paths:
   /healthz:
     get:
@@ -270,6 +276,218 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Inquiry"
+
+  /payments:
+    get:
+      operationId: listPayments
+      tags: [payments]
+      summary: List payments for current user
+      responses:
+        "200":
+          description: List of payments
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Payment"
+
+  /payments/repayment:
+    post:
+      operationId: createRepayment
+      tags: [payments]
+      summary: Create a repayment (5% commission, no agent bonus)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateRepaymentInput"
+      responses:
+        "201":
+          description: Repayment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /payments/rent:
+    post:
+      operationId: createRentPayment
+      tags: [payments]
+      summary: Create a rent payment
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePaymentInput"
+      responses:
+        "201":
+          description: Payment created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Payment"
+
+  /blogs:
+    get:
+      operationId: listBlogs
+      tags: [blogs]
+      summary: List published blog posts
+      responses:
+        "200":
+          description: List of blogs
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/BlogSummary"
+    post:
+      operationId: createBlog
+      tags: [blogs]
+      summary: Create a blog post (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateBlogInput"
+      responses:
+        "201":
+          description: Blog created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Blog"
+
+  /blogs/{id}:
+    get:
+      operationId: getBlog
+      tags: [blogs]
+      summary: Get a single blog post
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Blog post
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Blog"
+    put:
+      operationId: updateBlog
+      tags: [blogs]
+      summary: Update a blog post (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateBlogInput"
+      responses:
+        "200":
+          description: Blog updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Blog"
+    delete:
+      operationId: deleteBlog
+      tags: [blogs]
+      summary: Delete a blog post (admin only)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Blog deleted
+
+  /lawyer/cases:
+    get:
+      operationId: listLawyerCases
+      tags: [lawyer]
+      summary: List cases for current lawyer (or all for admin)
+      responses:
+        "200":
+          description: List of cases
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LawyerCase"
+    post:
+      operationId: createLawyerCase
+      tags: [lawyer]
+      summary: Create a new case (admin only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateLawyerCaseInput"
+      responses:
+        "201":
+          description: Case created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LawyerCase"
+
+  /lawyer/cases/{id}:
+    put:
+      operationId: updateLawyerCase
+      tags: [lawyer]
+      summary: Update case status or notes
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateLawyerCaseInput"
+      responses:
+        "200":
+          description: Case updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/LawyerCase"
+
+  /lawyer/lawyers:
+    get:
+      operationId: listLawyers
+      tags: [lawyer]
+      summary: List all registered lawyers
+      responses:
+        "200":
+          description: List of lawyers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LandlordProfile"
 
   /referrals/me:
     get:
@@ -695,3 +913,252 @@ components:
         - id
         - status
         - rewardAmount
+
+    Payment:
+      type: object
+      properties:
+        id:
+          type: integer
+        propertyId:
+          type: integer
+          nullable: true
+        tenantId:
+          type: integer
+        landlordId:
+          type: integer
+        agentId:
+          type: integer
+          nullable: true
+        amount:
+          type: number
+        commissionAmount:
+          type: number
+        agentBonus:
+          type: number
+        netAmount:
+          type: number
+        type:
+          type: string
+          enum: [rent, repayment, deposit, refund]
+        status:
+          type: string
+          enum: [pending, escrowed, completed, refunded]
+        description:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+      required:
+        - id
+        - tenantId
+        - landlordId
+        - amount
+        - commissionAmount
+        - agentBonus
+        - netAmount
+        - type
+        - status
+
+    CreatePaymentInput:
+      type: object
+      properties:
+        propertyId:
+          type: integer
+        landlordId:
+          type: integer
+        agentId:
+          type: integer
+        amount:
+          type: number
+        description:
+          type: string
+      required:
+        - landlordId
+        - amount
+
+    CreateRepaymentInput:
+      type: object
+      properties:
+        propertyId:
+          type: integer
+        landlordId:
+          type: integer
+        amount:
+          type: number
+        description:
+          type: string
+      required:
+        - landlordId
+        - amount
+
+    Blog:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        content:
+          type: string
+        excerpt:
+          type: string
+          nullable: true
+        coverImage:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, published]
+        authorId:
+          type: integer
+        authorName:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - title
+        - content
+        - status
+        - authorId
+
+    BlogSummary:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        excerpt:
+          type: string
+          nullable: true
+        coverImage:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [draft, published]
+        authorId:
+          type: integer
+        authorName:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - title
+        - status
+        - authorId
+
+    CreateBlogInput:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        excerpt:
+          type: string
+        coverImage:
+          type: string
+        status:
+          type: string
+          enum: [draft, published]
+      required:
+        - title
+        - content
+
+    UpdateBlogInput:
+      type: object
+      properties:
+        title:
+          type: string
+        content:
+          type: string
+        excerpt:
+          type: string
+        coverImage:
+          type: string
+        status:
+          type: string
+          enum: [draft, published]
+
+    LawyerCase:
+      type: object
+      properties:
+        id:
+          type: integer
+        lawyerId:
+          type: integer
+          nullable: true
+        caseType:
+          type: string
+          enum: [dispute, damage, flagged_landlord, other]
+        propertyId:
+          type: integer
+          nullable: true
+        landlordId:
+          type: integer
+          nullable: true
+        tenantId:
+          type: integer
+          nullable: true
+        status:
+          type: string
+          enum: [open, assigned, resolved, closed]
+        title:
+          type: string
+        description:
+          type: string
+          nullable: true
+        notes:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - caseType
+        - status
+        - title
+
+    CreateLawyerCaseInput:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        caseType:
+          type: string
+          enum: [dispute, damage, flagged_landlord, other]
+        lawyerId:
+          type: integer
+        propertyId:
+          type: integer
+        landlordId:
+          type: integer
+        tenantId:
+          type: integer
+      required:
+        - title
+        - caseType
+
+    UpdateLawyerCaseInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [open, assigned, resolved, closed]
+        notes:
+          type: string
+        lawyerId:
+          type: integer
