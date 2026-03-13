@@ -17,22 +17,32 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  Blog,
+  BlogSummary,
+  CreateBlogInput,
   CreateInquiryInput,
+  CreateLawyerCaseInput,
+  CreatePaymentInput,
   CreatePropertyInput,
+  CreateRepaymentInput,
   HealthStatus,
   Inquiry,
   LandlordProfile,
   LandlordVerificationInput,
+  LawyerCase,
   ListPropertiesParams,
   LoginInput,
   LoginResponse,
+  Payment,
   Property,
   PropertyDetail,
   PropertyListResponse,
   ReferralItem,
   ReferralStats,
   RegisterUserInput,
+  UpdateBlogInput,
   UpdateInquiryInput,
+  UpdateLawyerCaseInput,
   UpdatePropertyInput,
   User,
 } from "./api.schemas";
@@ -1126,6 +1136,977 @@ export const useCreateInquiry = <
 > => {
   return useMutation(getCreateInquiryMutationOptions(options));
 };
+
+/**
+ * @summary List payments for current user
+ */
+export const getListPaymentsUrl = () => {
+  return `/api/payments`;
+};
+
+export const listPayments = async (
+  options?: RequestInit,
+): Promise<Payment[]> => {
+  return customFetch<Payment[]>(getListPaymentsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListPaymentsQueryKey = () => {
+  return [`/api/payments`] as const;
+};
+
+export const getListPaymentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listPayments>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listPayments>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListPaymentsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listPayments>>> = ({
+    signal,
+  }) => listPayments({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listPayments>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListPaymentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listPayments>>
+>;
+export type ListPaymentsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List payments for current user
+ */
+
+export function useListPayments<
+  TData = Awaited<ReturnType<typeof listPayments>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listPayments>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListPaymentsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a repayment (5% commission, no agent bonus)
+ */
+export const getCreateRepaymentUrl = () => {
+  return `/api/payments/repayment`;
+};
+
+export const createRepayment = async (
+  createRepaymentInput: CreateRepaymentInput,
+  options?: RequestInit,
+): Promise<Payment> => {
+  return customFetch<Payment>(getCreateRepaymentUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createRepaymentInput),
+  });
+};
+
+export const getCreateRepaymentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createRepayment>>,
+    TError,
+    { data: BodyType<CreateRepaymentInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createRepayment>>,
+  TError,
+  { data: BodyType<CreateRepaymentInput> },
+  TContext
+> => {
+  const mutationKey = ["createRepayment"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createRepayment>>,
+    { data: BodyType<CreateRepaymentInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createRepayment(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateRepaymentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createRepayment>>
+>;
+export type CreateRepaymentMutationBody = BodyType<CreateRepaymentInput>;
+export type CreateRepaymentMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a repayment (5% commission, no agent bonus)
+ */
+export const useCreateRepayment = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createRepayment>>,
+    TError,
+    { data: BodyType<CreateRepaymentInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createRepayment>>,
+  TError,
+  { data: BodyType<CreateRepaymentInput> },
+  TContext
+> => {
+  return useMutation(getCreateRepaymentMutationOptions(options));
+};
+
+/**
+ * @summary Create a rent payment
+ */
+export const getCreateRentPaymentUrl = () => {
+  return `/api/payments/rent`;
+};
+
+export const createRentPayment = async (
+  createPaymentInput: CreatePaymentInput,
+  options?: RequestInit,
+): Promise<Payment> => {
+  return customFetch<Payment>(getCreateRentPaymentUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createPaymentInput),
+  });
+};
+
+export const getCreateRentPaymentMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createRentPayment>>,
+    TError,
+    { data: BodyType<CreatePaymentInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createRentPayment>>,
+  TError,
+  { data: BodyType<CreatePaymentInput> },
+  TContext
+> => {
+  const mutationKey = ["createRentPayment"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createRentPayment>>,
+    { data: BodyType<CreatePaymentInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createRentPayment(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateRentPaymentMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createRentPayment>>
+>;
+export type CreateRentPaymentMutationBody = BodyType<CreatePaymentInput>;
+export type CreateRentPaymentMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a rent payment
+ */
+export const useCreateRentPayment = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createRentPayment>>,
+    TError,
+    { data: BodyType<CreatePaymentInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createRentPayment>>,
+  TError,
+  { data: BodyType<CreatePaymentInput> },
+  TContext
+> => {
+  return useMutation(getCreateRentPaymentMutationOptions(options));
+};
+
+/**
+ * @summary List published blog posts
+ */
+export const getListBlogsUrl = () => {
+  return `/api/blogs`;
+};
+
+export const listBlogs = async (
+  options?: RequestInit,
+): Promise<BlogSummary[]> => {
+  return customFetch<BlogSummary[]>(getListBlogsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListBlogsQueryKey = () => {
+  return [`/api/blogs`] as const;
+};
+
+export const getListBlogsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listBlogs>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof listBlogs>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListBlogsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listBlogs>>> = ({
+    signal,
+  }) => listBlogs({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listBlogs>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListBlogsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listBlogs>>
+>;
+export type ListBlogsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List published blog posts
+ */
+
+export function useListBlogs<
+  TData = Awaited<ReturnType<typeof listBlogs>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof listBlogs>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListBlogsQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a blog post (admin only)
+ */
+export const getCreateBlogUrl = () => {
+  return `/api/blogs`;
+};
+
+export const createBlog = async (
+  createBlogInput: CreateBlogInput,
+  options?: RequestInit,
+): Promise<Blog> => {
+  return customFetch<Blog>(getCreateBlogUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createBlogInput),
+  });
+};
+
+export const getCreateBlogMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createBlog>>,
+    TError,
+    { data: BodyType<CreateBlogInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createBlog>>,
+  TError,
+  { data: BodyType<CreateBlogInput> },
+  TContext
+> => {
+  const mutationKey = ["createBlog"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createBlog>>,
+    { data: BodyType<CreateBlogInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createBlog(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateBlogMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createBlog>>
+>;
+export type CreateBlogMutationBody = BodyType<CreateBlogInput>;
+export type CreateBlogMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a blog post (admin only)
+ */
+export const useCreateBlog = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createBlog>>,
+    TError,
+    { data: BodyType<CreateBlogInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createBlog>>,
+  TError,
+  { data: BodyType<CreateBlogInput> },
+  TContext
+> => {
+  return useMutation(getCreateBlogMutationOptions(options));
+};
+
+/**
+ * @summary Get a single blog post
+ */
+export const getGetBlogUrl = (id: number) => {
+  return `/api/blogs/${id}`;
+};
+
+export const getBlog = async (
+  id: number,
+  options?: RequestInit,
+): Promise<Blog> => {
+  return customFetch<Blog>(getGetBlogUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetBlogQueryKey = (id: number) => {
+  return [`/api/blogs/${id}`] as const;
+};
+
+export const getGetBlogQueryOptions = <
+  TData = Awaited<ReturnType<typeof getBlog>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getBlog>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetBlogQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getBlog>>> = ({
+    signal,
+  }) => getBlog(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: !!id,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof getBlog>>, TError, TData> & {
+    queryKey: QueryKey;
+  };
+};
+
+export type GetBlogQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getBlog>>
+>;
+export type GetBlogQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get a single blog post
+ */
+
+export function useGetBlog<
+  TData = Awaited<ReturnType<typeof getBlog>>,
+  TError = ErrorType<unknown>,
+>(
+  id: number,
+  options?: {
+    query?: UseQueryOptions<Awaited<ReturnType<typeof getBlog>>, TError, TData>;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetBlogQueryOptions(id, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Update a blog post (admin only)
+ */
+export const getUpdateBlogUrl = (id: number) => {
+  return `/api/blogs/${id}`;
+};
+
+export const updateBlog = async (
+  id: number,
+  updateBlogInput: UpdateBlogInput,
+  options?: RequestInit,
+): Promise<Blog> => {
+  return customFetch<Blog>(getUpdateBlogUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateBlogInput),
+  });
+};
+
+export const getUpdateBlogMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateBlog>>,
+    TError,
+    { id: number; data: BodyType<UpdateBlogInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateBlog>>,
+  TError,
+  { id: number; data: BodyType<UpdateBlogInput> },
+  TContext
+> => {
+  const mutationKey = ["updateBlog"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateBlog>>,
+    { id: number; data: BodyType<UpdateBlogInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateBlog(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateBlogMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateBlog>>
+>;
+export type UpdateBlogMutationBody = BodyType<UpdateBlogInput>;
+export type UpdateBlogMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a blog post (admin only)
+ */
+export const useUpdateBlog = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateBlog>>,
+    TError,
+    { id: number; data: BodyType<UpdateBlogInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateBlog>>,
+  TError,
+  { id: number; data: BodyType<UpdateBlogInput> },
+  TContext
+> => {
+  return useMutation(getUpdateBlogMutationOptions(options));
+};
+
+/**
+ * @summary Delete a blog post (admin only)
+ */
+export const getDeleteBlogUrl = (id: number) => {
+  return `/api/blogs/${id}`;
+};
+
+export const deleteBlog = async (
+  id: number,
+  options?: RequestInit,
+): Promise<void> => {
+  return customFetch<void>(getDeleteBlogUrl(id), {
+    ...options,
+    method: "DELETE",
+  });
+};
+
+export const getDeleteBlogMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteBlog>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof deleteBlog>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  const mutationKey = ["deleteBlog"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof deleteBlog>>,
+    { id: number }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return deleteBlog(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeleteBlogMutationResult = NonNullable<
+  Awaited<ReturnType<typeof deleteBlog>>
+>;
+
+export type DeleteBlogMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Delete a blog post (admin only)
+ */
+export const useDeleteBlog = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof deleteBlog>>,
+    TError,
+    { id: number },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof deleteBlog>>,
+  TError,
+  { id: number },
+  TContext
+> => {
+  return useMutation(getDeleteBlogMutationOptions(options));
+};
+
+/**
+ * @summary List cases for current lawyer (or all for admin)
+ */
+export const getListLawyerCasesUrl = () => {
+  return `/api/lawyer/cases`;
+};
+
+export const listLawyerCases = async (
+  options?: RequestInit,
+): Promise<LawyerCase[]> => {
+  return customFetch<LawyerCase[]>(getListLawyerCasesUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListLawyerCasesQueryKey = () => {
+  return [`/api/lawyer/cases`] as const;
+};
+
+export const getListLawyerCasesQueryOptions = <
+  TData = Awaited<ReturnType<typeof listLawyerCases>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listLawyerCases>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListLawyerCasesQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listLawyerCases>>> = ({
+    signal,
+  }) => listLawyerCases({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listLawyerCases>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListLawyerCasesQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listLawyerCases>>
+>;
+export type ListLawyerCasesQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List cases for current lawyer (or all for admin)
+ */
+
+export function useListLawyerCases<
+  TData = Awaited<ReturnType<typeof listLawyerCases>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listLawyerCases>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListLawyerCasesQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Create a new case (admin only)
+ */
+export const getCreateLawyerCaseUrl = () => {
+  return `/api/lawyer/cases`;
+};
+
+export const createLawyerCase = async (
+  createLawyerCaseInput: CreateLawyerCaseInput,
+  options?: RequestInit,
+): Promise<LawyerCase> => {
+  return customFetch<LawyerCase>(getCreateLawyerCaseUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(createLawyerCaseInput),
+  });
+};
+
+export const getCreateLawyerCaseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createLawyerCase>>,
+    TError,
+    { data: BodyType<CreateLawyerCaseInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createLawyerCase>>,
+  TError,
+  { data: BodyType<CreateLawyerCaseInput> },
+  TContext
+> => {
+  const mutationKey = ["createLawyerCase"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createLawyerCase>>,
+    { data: BodyType<CreateLawyerCaseInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createLawyerCase(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateLawyerCaseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createLawyerCase>>
+>;
+export type CreateLawyerCaseMutationBody = BodyType<CreateLawyerCaseInput>;
+export type CreateLawyerCaseMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Create a new case (admin only)
+ */
+export const useCreateLawyerCase = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createLawyerCase>>,
+    TError,
+    { data: BodyType<CreateLawyerCaseInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof createLawyerCase>>,
+  TError,
+  { data: BodyType<CreateLawyerCaseInput> },
+  TContext
+> => {
+  return useMutation(getCreateLawyerCaseMutationOptions(options));
+};
+
+/**
+ * @summary Update case status or notes
+ */
+export const getUpdateLawyerCaseUrl = (id: number) => {
+  return `/api/lawyer/cases/${id}`;
+};
+
+export const updateLawyerCase = async (
+  id: number,
+  updateLawyerCaseInput: UpdateLawyerCaseInput,
+  options?: RequestInit,
+): Promise<LawyerCase> => {
+  return customFetch<LawyerCase>(getUpdateLawyerCaseUrl(id), {
+    ...options,
+    method: "PUT",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(updateLawyerCaseInput),
+  });
+};
+
+export const getUpdateLawyerCaseMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateLawyerCase>>,
+    TError,
+    { id: number; data: BodyType<UpdateLawyerCaseInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateLawyerCase>>,
+  TError,
+  { id: number; data: BodyType<UpdateLawyerCaseInput> },
+  TContext
+> => {
+  const mutationKey = ["updateLawyerCase"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateLawyerCase>>,
+    { id: number; data: BodyType<UpdateLawyerCaseInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateLawyerCase(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateLawyerCaseMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateLawyerCase>>
+>;
+export type UpdateLawyerCaseMutationBody = BodyType<UpdateLawyerCaseInput>;
+export type UpdateLawyerCaseMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update case status or notes
+ */
+export const useUpdateLawyerCase = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateLawyerCase>>,
+    TError,
+    { id: number; data: BodyType<UpdateLawyerCaseInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof updateLawyerCase>>,
+  TError,
+  { id: number; data: BodyType<UpdateLawyerCaseInput> },
+  TContext
+> => {
+  return useMutation(getUpdateLawyerCaseMutationOptions(options));
+};
+
+/**
+ * @summary List all registered lawyers
+ */
+export const getListLawyersUrl = () => {
+  return `/api/lawyer/lawyers`;
+};
+
+export const listLawyers = async (
+  options?: RequestInit,
+): Promise<LandlordProfile[]> => {
+  return customFetch<LandlordProfile[]>(getListLawyersUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListLawyersQueryKey = () => {
+  return [`/api/lawyer/lawyers`] as const;
+};
+
+export const getListLawyersQueryOptions = <
+  TData = Awaited<ReturnType<typeof listLawyers>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listLawyers>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListLawyersQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listLawyers>>> = ({
+    signal,
+  }) => listLawyers({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listLawyers>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListLawyersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listLawyers>>
+>;
+export type ListLawyersQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List all registered lawyers
+ */
+
+export function useListLawyers<
+  TData = Awaited<ReturnType<typeof listLawyers>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<
+    Awaited<ReturnType<typeof listLawyers>>,
+    TError,
+    TData
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListLawyersQueryOptions(options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
 
 /**
  * @summary Get current user referral info and stats

@@ -1,0 +1,161 @@
+You are a senior full-stack engineer and AI assistant.
+
+Your task: **add all new features to the existing pre-built DirectRent platform on Replit**, without breaking existing functionality. All flows must integrate safely with pre-existing dashboards, APIs, and databases.
+
+---
+
+## **Tech Stack**
+- Backend: Node.js + Express.js  
+- Frontend: HTML + TailwindCSS + Vanilla JS  
+- Database: PostgreSQL  
+- File Storage: Cloudinary (for property images, house documents)  
+- Email: SendGrid or Mailgun (free/cheap tier)  
+- SMS: Twilio or Africa-focused alternative  
+- Maps: Google Maps / Mapbox free tier  
+- Analytics: Google Analytics / Plausible  
+- Authentication: JWT + email verification  
+- All keys & configuration stored **in Master Admin dashboard** (cloud keys, API keys, notifications)  
+
+---
+
+## **Database Additions / Updates** (Additive)  
+**Users Table**  
+- wallet_balance, verified_badge, verified_limit, referral_count, deposit_amount, kyc_status, house_documents_uploaded  
+
+**InspectionCredits Table**  
+- tenant_id, property_id, fee_status (used/pending), created_at  
+
+**Agents Table**  
+- user_id, total_referrals, lifetime_commissions, upgraded_status  
+
+**Lawyers Table**  
+- user_id, verification_status, fee_percentage  
+
+**Transactions Table**  
+- type: deposit, withdrawal, rent_payment, inspection_fee, onboarding_fee, agent_commission, lawyer_fee  
+
+**AdminActions Table**  
+- action_type, performed_by_admin_id, target_user_id/property_id, timestamp  
+
+**Blogs Table**  
+- title, content, category, status (published/draft), created_at  
+
+**SupportTickets Table**  
+- user_id, category, description, status (open/resolved), assigned_admin_id, created_at  
+
+---
+
+## **Tenant Features**
+1. **Wallet & Verified Badge**  
+   - Deposit → wallet_balance updated  
+   - Verified badge activated proportional to deposit  
+     - Badge visible only for apartments ≤ deposit limit  
+     - Example: Deposit ₦500k → badge shows for apartments ≤ ₦500k  
+   - Badge removed on withdrawal, rent payment, or inspection payment  
+   - Multi-apartment inspections free within deposit limit  
+
+2. **Inspection Credits**  
+   - Tenant can inspect apartments ≤ verified deposit limit for free  
+   - Apartments above limit → pay inspection fee (₦5k), optionally from wallet  
+   - Multi-inspection automatically handled  
+
+3. **Withdrawal / Payment**  
+   - Withdrawal triggers 2% fee, badge removed immediately  
+   - Rent payment → badge removed after payment  
+   - Inspection credits updated on payment  
+
+4. **KYC Integration**  
+   - Mandatory for tenants depositing above threshold (₦500k)  
+   - Upload ID, proof of address, optional selfie  
+   - Admin approves/rejects  
+   - Only verified tenants can use wallet, badge, inspection, and rent flows  
+
+---
+
+## **Landlord Features**
+- Upload **house ownership documents** to verify property before listing  
+- Onboarding fee: ₦5k (2k agent if referred, 3k platform)  
+- Admin verification required  
+- List long-term + shortlets properties  
+- Pay for homepage ads  
+- Receive rent minus platform 5% commission  
+- View tenant info during inspection  
+- KYC mandatory before transactions  
+
+---
+
+## **Agent / Referral System**
+- Refer landlords, tenants, lawyers  
+- Commissions:  
+  - Landlord onboarding → 2k agent  
+  - Lawyer first transaction → 1% agent  
+  - Tenant first rent → 1% of 5% agent (lifetime per landlord)  
+- Dashboard: earnings, referral count, lifetime commission  
+- Upgrade to full agent after referral threshold  
+
+---
+
+## **Lawyer Integration**
+- Registration → admin approval  
+- Set service fee % (default 5%)  
+- Platform takes 5% of fee  
+- 1% of first transaction → referring agent  
+- Accessible by **proximity**  
+
+---
+
+## **Rent / Shortlet Payment**
+- Tenant pays rent via platform  
+- Landlord receives rent minus platform 5% commission  
+- Agent gets 1% of 5% if landlord referred (first rent only)  
+- Deposit usage → badge → no inspection fee  
+
+---
+
+## **Admin Dashboard**
+- Approve/reject landlords, properties, users  
+- Suspend/activate accounts  
+- Resolve reports/disputes  
+- View wallets, transactions, badges, KYC status, house documents  
+- Configure keys: cloud storage, email, SMS, maps  
+- Logs all actions  
+
+---
+
+## **Blogs & Support**
+- Blog system: categories, publish/draft, searchable  
+- Support tickets: create, assign, track, resolve  
+- Nav bar visible to all users  
+- Admin can moderate content and tickets  
+
+---
+
+## **Security & Anti-Fraud**
+- All payments via platform escrow  
+- Offline payments prevented  
+- Auto-splits: inspection, agent, lawyer, platform, landlord  
+- Verified badge only active if wallet funds exist and KYC approved  
+
+---
+
+## **Step-by-Step Build**
+1. Add/update backend APIs: wallet, badge, inspection, KYC, agent, lawyer, multi-split transactions, house docs, blogs, support tickets  
+2. Add/update frontend dashboards to show new data without altering existing views  
+3. Merge database changes incrementally  
+4. Ensure JWT auth & role-based access  
+5. Test all flows: deposits, badge, inspections, multi-apartment, withdrawals, rent, agent/lawyer commissions, blogs, support, KYC, house docs  
+6. Deploy to Replit with keys stored in Master Admin  
+
+---
+
+## **Expected Output**
+- Fully additive DirectRent platform with:  
+  - Tenant wallet, verified badge, inspections  
+  - Landlord onboarding, verified house docs, listings, ad placements, rent  
+  - Agent & lawyer referral & commission system  
+  - KYC verification for high-value users  
+  - Admin dashboard with full oversight  
+  - Blog & support system  
+  - Mobile-friendly, secure, scalable UI  
+
+**Important:** Additive only — existing pre-built code must remain intact. All new features must integrate safely with current platform flows.

@@ -314,6 +314,204 @@ export const CreateInquiryBody = zod.object({
 });
 
 /**
+ * @summary List payments for current user
+ */
+export const ListPaymentsResponseItem = zod.object({
+  id: zod.number(),
+  propertyId: zod.number().nullish(),
+  tenantId: zod.number(),
+  landlordId: zod.number(),
+  agentId: zod.number().nullish(),
+  amount: zod.number(),
+  commissionAmount: zod.number(),
+  agentBonus: zod.number(),
+  netAmount: zod.number(),
+  type: zod.enum(["rent", "repayment", "deposit", "refund"]),
+  status: zod.enum(["pending", "escrowed", "completed", "refunded"]),
+  description: zod.string().nullish(),
+  createdAt: zod.string().optional(),
+});
+export const ListPaymentsResponse = zod.array(ListPaymentsResponseItem);
+
+/**
+ * @summary Create a repayment (5% commission, no agent bonus)
+ */
+export const CreateRepaymentBody = zod.object({
+  propertyId: zod.number().optional(),
+  landlordId: zod.number(),
+  amount: zod.number(),
+  description: zod.string().optional(),
+});
+
+/**
+ * @summary Create a rent payment
+ */
+export const CreateRentPaymentBody = zod.object({
+  propertyId: zod.number().optional(),
+  landlordId: zod.number(),
+  agentId: zod.number().optional(),
+  amount: zod.number(),
+  description: zod.string().optional(),
+});
+
+/**
+ * @summary List published blog posts
+ */
+export const ListBlogsResponseItem = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  excerpt: zod.string().nullish(),
+  coverImage: zod.string().nullish(),
+  status: zod.enum(["draft", "published"]),
+  authorId: zod.number(),
+  authorName: zod.string().nullish(),
+  createdAt: zod.string().optional(),
+  updatedAt: zod.string().optional(),
+});
+export const ListBlogsResponse = zod.array(ListBlogsResponseItem);
+
+/**
+ * @summary Create a blog post (admin only)
+ */
+export const CreateBlogBody = zod.object({
+  title: zod.string(),
+  content: zod.string(),
+  excerpt: zod.string().optional(),
+  coverImage: zod.string().optional(),
+  status: zod.enum(["draft", "published"]).optional(),
+});
+
+/**
+ * @summary Get a single blog post
+ */
+export const GetBlogParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetBlogResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  content: zod.string(),
+  excerpt: zod.string().nullish(),
+  coverImage: zod.string().nullish(),
+  status: zod.enum(["draft", "published"]),
+  authorId: zod.number(),
+  authorName: zod.string().nullish(),
+  createdAt: zod.string().optional(),
+  updatedAt: zod.string().optional(),
+});
+
+/**
+ * @summary Update a blog post (admin only)
+ */
+export const UpdateBlogParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateBlogBody = zod.object({
+  title: zod.string().optional(),
+  content: zod.string().optional(),
+  excerpt: zod.string().optional(),
+  coverImage: zod.string().optional(),
+  status: zod.enum(["draft", "published"]).optional(),
+});
+
+export const UpdateBlogResponse = zod.object({
+  id: zod.number(),
+  title: zod.string(),
+  content: zod.string(),
+  excerpt: zod.string().nullish(),
+  coverImage: zod.string().nullish(),
+  status: zod.enum(["draft", "published"]),
+  authorId: zod.number(),
+  authorName: zod.string().nullish(),
+  createdAt: zod.string().optional(),
+  updatedAt: zod.string().optional(),
+});
+
+/**
+ * @summary Delete a blog post (admin only)
+ */
+export const DeleteBlogParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+/**
+ * @summary List cases for current lawyer (or all for admin)
+ */
+export const ListLawyerCasesResponseItem = zod.object({
+  id: zod.number(),
+  lawyerId: zod.number().nullish(),
+  caseType: zod.enum(["dispute", "damage", "flagged_landlord", "other"]),
+  propertyId: zod.number().nullish(),
+  landlordId: zod.number().nullish(),
+  tenantId: zod.number().nullish(),
+  status: zod.enum(["open", "assigned", "resolved", "closed"]),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.string().optional(),
+  updatedAt: zod.string().optional(),
+});
+export const ListLawyerCasesResponse = zod.array(ListLawyerCasesResponseItem);
+
+/**
+ * @summary Create a new case (admin only)
+ */
+export const CreateLawyerCaseBody = zod.object({
+  title: zod.string(),
+  description: zod.string().optional(),
+  caseType: zod.enum(["dispute", "damage", "flagged_landlord", "other"]),
+  lawyerId: zod.number().optional(),
+  propertyId: zod.number().optional(),
+  landlordId: zod.number().optional(),
+  tenantId: zod.number().optional(),
+});
+
+/**
+ * @summary Update case status or notes
+ */
+export const UpdateLawyerCaseParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateLawyerCaseBody = zod.object({
+  status: zod.enum(["open", "assigned", "resolved", "closed"]).optional(),
+  notes: zod.string().optional(),
+  lawyerId: zod.number().optional(),
+});
+
+export const UpdateLawyerCaseResponse = zod.object({
+  id: zod.number(),
+  lawyerId: zod.number().nullish(),
+  caseType: zod.enum(["dispute", "damage", "flagged_landlord", "other"]),
+  propertyId: zod.number().nullish(),
+  landlordId: zod.number().nullish(),
+  tenantId: zod.number().nullish(),
+  status: zod.enum(["open", "assigned", "resolved", "closed"]),
+  title: zod.string(),
+  description: zod.string().nullish(),
+  notes: zod.string().nullish(),
+  createdAt: zod.string().optional(),
+  updatedAt: zod.string().optional(),
+});
+
+/**
+ * @summary List all registered lawyers
+ */
+export const ListLawyersResponseItem = zod.object({
+  id: zod.number(),
+  name: zod.string(),
+  email: zod.string().optional(),
+  phone: zod.string().optional(),
+  bio: zod.string().optional(),
+  isVerified: zod.boolean(),
+  totalListings: zod.number().optional(),
+  createdAt: zod.string().optional(),
+});
+export const ListLawyersResponse = zod.array(ListLawyersResponseItem);
+
+/**
  * @summary Get current user referral info and stats
  */
 export const GetMyReferralsResponse = zod.object({

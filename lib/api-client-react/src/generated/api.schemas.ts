@@ -229,6 +229,198 @@ export interface ReferralItem {
   createdAt?: string;
 }
 
+export type PaymentType = (typeof PaymentType)[keyof typeof PaymentType];
+
+export const PaymentType = {
+  rent: "rent",
+  repayment: "repayment",
+  deposit: "deposit",
+  refund: "refund",
+} as const;
+
+export type PaymentStatus = (typeof PaymentStatus)[keyof typeof PaymentStatus];
+
+export const PaymentStatus = {
+  pending: "pending",
+  escrowed: "escrowed",
+  completed: "completed",
+  refunded: "refunded",
+} as const;
+
+export interface Payment {
+  id: number;
+  propertyId?: number | null;
+  tenantId: number;
+  landlordId: number;
+  agentId?: number | null;
+  amount: number;
+  commissionAmount: number;
+  agentBonus: number;
+  netAmount: number;
+  type: PaymentType;
+  status: PaymentStatus;
+  description?: string | null;
+  createdAt?: string;
+}
+
+export interface CreatePaymentInput {
+  propertyId?: number;
+  landlordId: number;
+  agentId?: number;
+  amount: number;
+  description?: string;
+}
+
+export interface CreateRepaymentInput {
+  propertyId?: number;
+  landlordId: number;
+  amount: number;
+  description?: string;
+}
+
+export type BlogStatus = (typeof BlogStatus)[keyof typeof BlogStatus];
+
+export const BlogStatus = {
+  draft: "draft",
+  published: "published",
+} as const;
+
+export interface Blog {
+  id: number;
+  title: string;
+  content: string;
+  excerpt?: string | null;
+  coverImage?: string | null;
+  status: BlogStatus;
+  authorId: number;
+  authorName?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type BlogSummaryStatus =
+  (typeof BlogSummaryStatus)[keyof typeof BlogSummaryStatus];
+
+export const BlogSummaryStatus = {
+  draft: "draft",
+  published: "published",
+} as const;
+
+export interface BlogSummary {
+  id: number;
+  title: string;
+  excerpt?: string | null;
+  coverImage?: string | null;
+  status: BlogSummaryStatus;
+  authorId: number;
+  authorName?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type CreateBlogInputStatus =
+  (typeof CreateBlogInputStatus)[keyof typeof CreateBlogInputStatus];
+
+export const CreateBlogInputStatus = {
+  draft: "draft",
+  published: "published",
+} as const;
+
+export interface CreateBlogInput {
+  title: string;
+  content: string;
+  excerpt?: string;
+  coverImage?: string;
+  status?: CreateBlogInputStatus;
+}
+
+export type UpdateBlogInputStatus =
+  (typeof UpdateBlogInputStatus)[keyof typeof UpdateBlogInputStatus];
+
+export const UpdateBlogInputStatus = {
+  draft: "draft",
+  published: "published",
+} as const;
+
+export interface UpdateBlogInput {
+  title?: string;
+  content?: string;
+  excerpt?: string;
+  coverImage?: string;
+  status?: UpdateBlogInputStatus;
+}
+
+export type LawyerCaseCaseType =
+  (typeof LawyerCaseCaseType)[keyof typeof LawyerCaseCaseType];
+
+export const LawyerCaseCaseType = {
+  dispute: "dispute",
+  damage: "damage",
+  flagged_landlord: "flagged_landlord",
+  other: "other",
+} as const;
+
+export type LawyerCaseStatus =
+  (typeof LawyerCaseStatus)[keyof typeof LawyerCaseStatus];
+
+export const LawyerCaseStatus = {
+  open: "open",
+  assigned: "assigned",
+  resolved: "resolved",
+  closed: "closed",
+} as const;
+
+export interface LawyerCase {
+  id: number;
+  lawyerId?: number | null;
+  caseType: LawyerCaseCaseType;
+  propertyId?: number | null;
+  landlordId?: number | null;
+  tenantId?: number | null;
+  status: LawyerCaseStatus;
+  title: string;
+  description?: string | null;
+  notes?: string | null;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export type CreateLawyerCaseInputCaseType =
+  (typeof CreateLawyerCaseInputCaseType)[keyof typeof CreateLawyerCaseInputCaseType];
+
+export const CreateLawyerCaseInputCaseType = {
+  dispute: "dispute",
+  damage: "damage",
+  flagged_landlord: "flagged_landlord",
+  other: "other",
+} as const;
+
+export interface CreateLawyerCaseInput {
+  title: string;
+  description?: string;
+  caseType: CreateLawyerCaseInputCaseType;
+  lawyerId?: number;
+  propertyId?: number;
+  landlordId?: number;
+  tenantId?: number;
+}
+
+export type UpdateLawyerCaseInputStatus =
+  (typeof UpdateLawyerCaseInputStatus)[keyof typeof UpdateLawyerCaseInputStatus];
+
+export const UpdateLawyerCaseInputStatus = {
+  open: "open",
+  assigned: "assigned",
+  resolved: "resolved",
+  closed: "closed",
+} as const;
+
+export interface UpdateLawyerCaseInput {
+  status?: UpdateLawyerCaseInputStatus;
+  notes?: string;
+  lawyerId?: number;
+}
+
 export type ListPropertiesParams = {
   city?: string;
   minPrice?: number;
